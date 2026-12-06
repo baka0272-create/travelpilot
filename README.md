@@ -86,3 +86,7 @@ Kotlin, Jetpack Compose, Room, Retrofit/OkHttp, Firebase (AI Logic / Auth / Fire
    - For Google Maps, add `MAPS_API_KEY=...` to a root `.env` file (see `.env.example`).
 3. The app still launches without those files: AI runs in sample mode, and the map uses the preview board.
 4. `google-services.json`, `.env`, `local.properties`, and keystores (`*.jks`, `*.keystore`) are gitignored.
+
+## License
+
+MIT License. See [LICENSE](LICENSE).

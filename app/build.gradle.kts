@@ -10,11 +10,11 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.travelpilot.app"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.travelpilot.kxqvmn"
+    applicationId = "com.travelpilot.app"
     minSdk = 24
     targetSdk = 36
     versionCode = 1
