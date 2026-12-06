@@ -1,5 +1,8 @@
 # 트래블파일럿 (TravelPilot)
 
+<p align="center"><img src="docs/screenshot-home.jpg" width="320" alt="TravelPilot home screen"></p>
+
+
 한 줄로 여행 요청을 적으면 일정을 만들고, 날씨·환율·교통·예산·지도를 한 화면에서 보는 일본/여행 플래너 안드로이드 앱입니다. 료칸·온천·이자카야·공항·호텔·식당을 거니는 6비트 3D 디오라마(가상 일본 산책), 스탬프, 문화 예절 퀴즈 18개, 뱃지 6개도 포함합니다.
 
 Google AI Studio에서 Gemini로 프로토타입을 만들었습니다.
