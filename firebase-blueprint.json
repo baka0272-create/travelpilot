@@ -1,0 +1,290 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated traveler profile summary scoped strictly to owner UID.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown inside user header."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "VisitLog": {
+      "title": "VisitLog",
+      "description": "Private sequential place visit transition logged by the signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "city": {
+          "type": "string",
+          "description": "Destination city name."
+        },
+        "fromPlaceKey": {
+          "type": "string",
+          "description": "Canonical ASCII key for the starting place."
+        },
+        "fromPlaceName": {
+          "type": "string",
+          "description": "Display name of the starting place."
+        },
+        "toPlaceKey": {
+          "type": "string",
+          "description": "Canonical ASCII key for the follow-up place visited next."
+        },
+        "toPlaceName": {
+          "type": "string",
+          "description": "Display name of the follow-up place."
+        },
+        "category": {
+          "type": "string",
+          "description": "Normalized itinerary category."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Destination latitude."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Destination longitude."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "city",
+        "fromPlaceKey",
+        "fromPlaceName",
+        "toPlaceKey",
+        "toPlaceName",
+        "category",
+        "latitude",
+        "longitude",
+        "createdAt"
+      ]
+    },
+    "SearchLog": {
+      "title": "SearchLog",
+      "description": "Private co-search session pair logged by the signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "city": {
+          "type": "string",
+          "description": "Destination city name."
+        },
+        "anchorPlaceKey": {
+          "type": "string",
+          "description": "Canonical ASCII key for the anchor place."
+        },
+        "anchorPlaceName": {
+          "type": "string",
+          "description": "Display name of the anchor place."
+        },
+        "searchedPlaceKey": {
+          "type": "string",
+          "description": "Canonical ASCII key for the co-searched place."
+        },
+        "searchedPlaceName": {
+          "type": "string",
+          "description": "Display name of the co-searched place."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "city",
+        "anchorPlaceKey",
+        "anchorPlaceName",
+        "searchedPlaceKey",
+        "searchedPlaceName",
+        "createdAt"
+      ]
+    },
+    "PlaceTransition": {
+      "title": "PlaceTransition",
+      "description": "Shared traveler graph edge aggregating sequential next visits and co-searched places.",
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string",
+          "description": "Destination city name."
+        },
+        "transitionType": {
+          "type": "string",
+          "enum": ["NEXT_VISIT", "CO_SEARCHED"],
+          "description": "Edge relationship type."
+        },
+        "fromPlaceKey": {
+          "type": "string",
+          "description": "Canonical ASCII key for the anchor place."
+        },
+        "fromPlaceName": {
+          "type": "string",
+          "description": "Display name of the anchor place."
+        },
+        "toPlaceKey": {
+          "type": "string",
+          "description": "Canonical ASCII key for the recommended target place."
+        },
+        "toPlaceName": {
+          "type": "string",
+          "description": "Display name of the target place."
+        },
+        "toCategory": {
+          "type": "string",
+          "description": "Category label of the target place."
+        },
+        "toDistrict": {
+          "type": "string",
+          "description": "District or area label."
+        },
+        "toSummary": {
+          "type": "string",
+          "description": "Concise place description."
+        },
+        "toLatitude": {
+          "type": "number",
+          "description": "Latitude of target place."
+        },
+        "toLongitude": {
+          "type": "number",
+          "description": "Longitude of target place."
+        },
+        "count": {
+          "type": "integer",
+          "description": "Monotonically incremented interaction counter >= 1."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Visibility flag for shared community graph queries."
+        },
+        "lastContributorUid": {
+          "type": "string",
+          "description": "UID of the authenticated user who triggered the latest write."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "city",
+        "transitionType",
+        "fromPlaceKey",
+        "fromPlaceName",
+        "toPlaceKey",
+        "toPlaceName",
+        "toCategory",
+        "toDistrict",
+        "toSummary",
+        "toLatitude",
+        "toLongitude",
+        "count",
+        "isPublic",
+        "lastContributorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EtiquetteRoomProgress": {
+      "title": "EtiquetteRoomProgress",
+      "description": "User's Japanese cultural etiquette quiz progress and badge unlock state per virtual space.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "roomId": {
+          "type": "string",
+          "description": "Canonical room ID (ryokan, onsen, izakaya, airport, hotel, restaurant)."
+        },
+        "passedScenarioIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of completed etiquette scenario IDs in this room."
+        },
+        "mannerScore": {
+          "type": "integer",
+          "description": "Total manner score earned in this room (0..200)."
+        },
+        "badgeUnlocked": {
+          "type": "boolean",
+          "description": "Whether the Space Etiquette Master Badge has been earned."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "roomId",
+        "passedScenarioIds",
+        "mannerScore",
+        "badgeUnlocked",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile document."
+    },
+    "/users/{userId}/visit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/VisitLog" },
+      "description": "Private sequential visit logs for a signed-in user."
+    },
+    "/users/{userId}/search_logs/{logId}": {
+      "schema": { "$ref": "#/entities/SearchLog" },
+      "description": "Private co-search session pairs for a signed-in user."
+    },
+    "/users/{userId}/etiquette_progress/{roomId}": {
+      "schema": { "$ref": "#/entities/EtiquetteRoomProgress" },
+      "description": "Owner-only virtual etiquette academy progress per room."
+    },
+    "/place_transitions/{edgeId}": {
+      "schema": { "$ref": "#/entities/PlaceTransition" },
+      "description": "Shared travel transition and co-search edge counts across signed-in travelers."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+*.iml
+.gradle
+.kotlin
+.DS_Store
+.externalNativeBuild
+.cxx
+/captures
+.idea/
+
+# Local secrets and machine-specific files — never commit
+local.properties
+.env
+google-services.json
+*.jks
+*.keystore
+
+# Build outputs
+build/
+**/build/
+
+*-debug.log

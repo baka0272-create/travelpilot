@@ -1,0 +1,6 @@
+{
+  "name": "트래블파일럿",
+  "description": "AI 에이전트 중심의 실시간 여행 일정, 예산 관리, 날씨, 항공편 현황 및 Google Maps 통합 여행 플래너",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

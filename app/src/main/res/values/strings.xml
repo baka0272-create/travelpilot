@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">트래블파일럿</string>
+    <string name="nav_agent">딸깍 AI</string>
+    <string name="nav_theme">테마</string>
+    <string name="nav_itinerary_map">일정·지도</string>
+    <string name="nav_budget">예산</string>
+    <string name="nav_live">날씨·항공</string>
+    <string name="nav_community">커뮤니티</string>
+    <string name="ai_sample_notice_title">AI 샘플 응답 모드 (Firebase 필요)</string>
+    <string name="ai_sample_notice_desc">실제 Gemini AI 에이전트를 사용하려면 AI Studio에서 Firebase를 활성화해 주세요.</string>
+    <string name="auth_subtitle">여행자들의 실제 이동과 검색 동선을 함께 나누고 바로 일정에 담아보세요.</string>
+    <string name="auth_benefits_title">Google 로그인으로 실시간 연관 장소 추천 열기</string>
+    <string name="auth_google_cta">Google로 시작하기</string>
+    <string name="assoc_next_visited_title">이곳 다녀간 사람이 이어서 간 곳</string>
+    <string name="assoc_co_searched_title">함께 검색한 장소</string>
+</resources>

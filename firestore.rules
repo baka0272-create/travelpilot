@@ -1,0 +1,240 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPlaceKey(key) {
+      return key is string && key.size() >= 1 && key.size() <= 80 && key.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCoordinates(lat, lon) {
+      return lat is number && lat >= -90.0 && lat <= 90.0 &&
+             lon is number && lon >= -180.0 && lon <= 180.0;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80;
+    }
+
+    function isValidVisitLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 60 &&
+             isValidPlaceKey(data.fromPlaceKey) &&
+             data.fromPlaceName is string && data.fromPlaceName.size() >= 1 && data.fromPlaceName.size() <= 100 &&
+             isValidPlaceKey(data.toPlaceKey) &&
+             data.toPlaceName is string && data.toPlaceName.size() >= 1 && data.toPlaceName.size() <= 100 &&
+             data.fromPlaceKey != data.toPlaceKey &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 30 &&
+             isValidCoordinates(data.latitude, data.longitude);
+    }
+
+    function isValidSearchLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 60 &&
+             isValidPlaceKey(data.anchorPlaceKey) &&
+             data.anchorPlaceName is string && data.anchorPlaceName.size() >= 1 && data.anchorPlaceName.size() <= 100 &&
+             isValidPlaceKey(data.searchedPlaceKey) &&
+             data.searchedPlaceName is string && data.searchedPlaceName.size() >= 1 && data.searchedPlaceName.size() <= 100 &&
+             data.anchorPlaceKey != data.searchedPlaceKey;
+    }
+
+    function isValidPlaceTransition(data) {
+      return data.city is string && data.city.size() >= 1 && data.city.size() <= 60 &&
+             data.transitionType in ['NEXT_VISIT', 'CO_SEARCHED'] &&
+             isValidPlaceKey(data.fromPlaceKey) &&
+             data.fromPlaceName is string && data.fromPlaceName.size() >= 1 && data.fromPlaceName.size() <= 100 &&
+             isValidPlaceKey(data.toPlaceKey) &&
+             data.toPlaceName is string && data.toPlaceName.size() >= 1 && data.toPlaceName.size() <= 100 &&
+             data.fromPlaceKey != data.toPlaceKey &&
+             data.toCategory is string && data.toCategory.size() >= 1 && data.toCategory.size() <= 30 &&
+             data.toDistrict is string && data.toDistrict.size() <= 60 &&
+             data.toSummary is string && data.toSummary.size() <= 240 &&
+             isValidCoordinates(data.toLatitude, data.toLongitude) &&
+             data.count is int && data.count >= 1 &&
+             data.isPublic is bool && data.isPublic == true &&
+             data.lastContributorUid is string && data.lastContributorUid.size() >= 1 && data.lastContributorUid.size() <= 128;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /visit_logs/{logId} {
+        allow get: if isSignedIn() && isValidId(logId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(logId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'city', 'fromPlaceKey', 'fromPlaceName',
+                           'toPlaceKey', 'toPlaceName', 'category', 'latitude', 'longitude', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'city', 'fromPlaceKey', 'fromPlaceName',
+                           'toPlaceKey', 'toPlaceName', 'category', 'latitude', 'longitude', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidVisitLog(incoming());
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(logId) && request.auth.uid == userId;
+      }
+
+      match /search_logs/{logId} {
+        allow get: if isSignedIn() && isValidId(logId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(logId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'city', 'anchorPlaceKey', 'anchorPlaceName',
+                           'searchedPlaceKey', 'searchedPlaceName', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'city', 'anchorPlaceKey', 'anchorPlaceName',
+                           'searchedPlaceKey', 'searchedPlaceName', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidSearchLog(incoming());
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(logId) && request.auth.uid == userId;
+      }
+
+      match /etiquette_progress/{roomId} {
+        allow get: if isSignedIn() && isValidId(roomId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(roomId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().roomId == roomId &&
+                         incoming().keys().hasAll([
+                           'userId', 'roomId', 'passedScenarioIds', 'mannerScore', 'badgeUnlocked', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'roomId', 'passedScenarioIds', 'mannerScore', 'badgeUnlocked', 'updatedAt'
+                         ]) &&
+                         incoming().passedScenarioIds is list &&
+                         incoming().passedScenarioIds.size() <= 10 &&
+                         incoming().mannerScore is int &&
+                         incoming().mannerScore >= 0 && incoming().mannerScore <= 200 &&
+                         incoming().badgeUnlocked is bool &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+        allow update: if isSignedIn() &&
+                         isValidId(roomId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == existing().userId &&
+                         incoming().roomId == existing().roomId &&
+                         incoming().keys().hasAll([
+                           'userId', 'roomId', 'passedScenarioIds', 'mannerScore', 'badgeUnlocked', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'roomId', 'passedScenarioIds', 'mannerScore', 'badgeUnlocked', 'updatedAt'
+                         ]) &&
+                         incoming().passedScenarioIds is list &&
+                         incoming().passedScenarioIds.size() <= 10 &&
+                         incoming().mannerScore is int &&
+                         incoming().mannerScore >= 0 && incoming().mannerScore <= 200 &&
+                         incoming().badgeUnlocked is bool &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+        allow delete: if isSignedIn() && isValidId(roomId) && request.auth.uid == userId;
+      }
+    }
+
+    match /place_transitions/{edgeId} {
+      allow get: if isSignedIn() && isValidId(edgeId) && (resource == null || existing().isPublic == true);
+      allow list: if isSignedIn() && existing().isPublic == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(edgeId) &&
+                       incoming().lastContributorUid == request.auth.uid &&
+                       incoming().count == 1 &&
+                       incoming().isPublic == true &&
+                       incoming().keys().hasAll([
+                         'city', 'transitionType', 'fromPlaceKey', 'fromPlaceName',
+                         'toPlaceKey', 'toPlaceName', 'toCategory', 'toDistrict',
+                         'toSummary', 'toLatitude', 'toLongitude',
+                         'count', 'isPublic', 'lastContributorUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'city', 'transitionType', 'fromPlaceKey', 'fromPlaceName',
+                         'toPlaceKey', 'toPlaceName', 'toCategory', 'toDistrict',
+                         'toSummary', 'toLatitude', 'toLongitude',
+                         'count', 'isPublic', 'lastContributorUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidPlaceTransition(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(edgeId) &&
+                       isValidPlaceTransition(incoming()) &&
+                       incoming().lastContributorUid == request.auth.uid &&
+                       incoming().city == existing().city &&
+                       incoming().transitionType == existing().transitionType &&
+                       incoming().fromPlaceKey == existing().fromPlaceKey &&
+                       incoming().fromPlaceName == existing().fromPlaceName &&
+                       incoming().toPlaceKey == existing().toPlaceKey &&
+                       incoming().toPlaceName == existing().toPlaceName &&
+                       incoming().isPublic == existing().isPublic &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().count == existing().count + 1 &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'count', 'lastContributorUid', 'toCategory', 'toDistrict',
+                         'toSummary', 'toLatitude', 'toLongitude', 'updatedAt'
+                       ]);
+
+      allow delete: if false;
+    }
+  }
+}
